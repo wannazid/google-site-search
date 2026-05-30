@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Site Search</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 25px;
+            font-size: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .upload-box {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .upload-label {
+            display: inline-block;
+            padding: 14px 30px;
+            background: #667eea;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .upload-label:hover {
+            background: #5a6fd6;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .upload-icon {
+            font-size: 20px;
+            margin-right: 8px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-info {
+            color: #666;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .file-name {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .search-box {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .input-group input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group button {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.3s;
+            white-space: nowrap;
+        }
+
+        .input-group button:hover {
+            background: #5a6fd6;
+        }
+
+        .sites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .site-card {
+            background: white;
+            border-radius: 10px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            word-break: break-all;
+        }
+
+        .site-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            background: #f8f9ff;
+        }
+
+        .site-card .domain {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .site-card .hint {
+            font-size: 11px;
+            color: #999;
+            margin-top: 6px;
+        }
+
+        .placeholder-state {
+            text-align: center;
+            color: white;
+            padding: 50px 20px;
+            font-size: 16px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            backdrop-filter: blur(5px);
+        }
+
+        .placeholder-icon {
+            font-size: 50px;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .count-info {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .reset-btn {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.5);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Drag & drop area */
+        .upload-box.dragover {
+            background: #f0f2ff;
+            border: 3px dashed #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Google Site Search</h1>
+        
+        <!-- Upload Area -->
+        <div class="upload-box" id="uploadBox">
+            <label class="upload-label" for="fileInput">
+                <span class="upload-icon">📂</span> Pilih File .txt
+            </label>
+            <input type="file" id="fileInput" accept=".txt">
+            <div class="file-info" id="fileInfo">
+                atau drag & drop file .txt di sini
+            </div>
+            <button class="reset-btn" id="resetBtn" style="display: none;" onclick="resetData()">
+                🔄 Reset / Ganti File
+            </button>
+        </div>
+
+        <!-- Custom Search -->
+        <div class="search-box">
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="keywordInput" 
+                    placeholder="Kata kunci tambahan (opsional)..."
+                    onkeypress="if(event.key === 'Enter') searchCustom()"
+                >
+                <button onclick="searchCustom()">Cari Manual</button>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div id="placeholderState" class="placeholder-state">
+            <span class="placeholder-icon">📄</span>
+            Upload file .txt berisi daftar domain untuk memulai<br>
+            <small style="opacity: 0.7;">Contoh isi file: detik.com, kompas.com, dll (satu per baris)</small>
+        </div>
+        <div class="count-info" id="countInfo" style="display: none;"></div>
+        <div class="sites-grid" id="sitesGrid"></div>
+    </div>
+
+    <script>
+        let sitesList = [];
+        const fileInput = document.getElementById('fileInput');
+        const uploadBox = document.getElementById('uploadBox');
+        const fileInfo = document.getElementById('fileInfo');
+        const resetBtn = document.getElementById('resetBtn');
+        const placeholderState = document.getElementById('placeholderState');
+        const countInfo = document.getElementById('countInfo');
+        const sitesGrid = document.getElementById('sitesGrid');
+
+        // Event listener untuk file input
+        fileInput.addEventListener('change', handleFileSelect);
+
+        // Drag & drop events
+        uploadBox.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadBox.classList.add('dragover');
+        });
+
+        uploadBox.addEventListener('dragleave', () => {
+            uploadBox.classList.remove('dragover');
+        });
+
+        uploadBox.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadBox.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        // Klik pada upload box juga trigger file input
+        uploadBox.addEventListener('click', (e) => {
+            if (e.target === uploadBox) {
+                fileInput.click();
+            }
+        });
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+
+        function handleFile(file) {
+            // Validasi ekstensi
+            if (!file.name.toLowerCase().endsWith('.txt')) {
+                alert('⚠️ Harap pilih file dengan ekstensi .txt');
+                return;
+            }
+
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const text = e.target.result;
+                
+                // Parse file
+                const lines = text.split('\n')
+                    .map(line => line.trim())
+                    .filter(line => line !== '' && !line.startsWith('#') && !line.startsWith('//'));
+                
+                if (lines.length === 0) {
+                    alert('⚠️ File kosong atau tidak ada domain valid yang ditemukan');
+                    return;
+                }
+
+                sitesList = lines;
+                
+                // Update UI
+                fileInfo.innerHTML = `✅ File: <span class="file-name">${file.name}</span> (${sitesList.length} domain)`;
+                resetBtn.style.display = 'inline-block';
+                placeholderState.style.display = 'none';
+                countInfo.style.display = 'block';
+                
+                renderSites();
+            };
+
+            reader.onerror = function() {
+                alert('❌ Gagal membaca file');
+            };
+
+            reader.readAsText(file);
+        }
+
+        function resetData() {
+            sitesList = [];
+            sitesGrid.innerHTML = '';
+            fileInput.value = '';
+            fileInfo.innerHTML = 'atau drag & drop file .txt di sini';
+            resetBtn.style.display = 'none';
+            placeholderState.style.display = 'block';
+            countInfo.style.display = 'none';
+        }
+
+        // Fungsi untuk membuka pencarian Google
+        function openGoogleSearch(domain, customKeyword = '') {
+            let query = `site:${domain}`;
+            if (customKeyword.trim()) {
+                query += ` ${customKeyword.trim()}`;
+            }
+            const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+            window.open(searchUrl, '_blank');
+        }
+
+        // Fungsi pencarian manual
+        function searchCustom() {
+            const keyword = document.getElementById('keywordInput').value;
+            const domain = prompt('Masukkan domain (contoh: example.com):', '');
+            if (domain && domain.trim()) {
+                openGoogleSearch(domain.trim(), keyword);
+            }
+        }
+
+        // Render daftar situs
+        function renderSites() {
+            countInfo.textContent = `📋 ${sitesList.length} situs ditemukan`;
+            
+            sitesGrid.innerHTML = sitesList.map(site => `
+                <div class="site-card" onclick="openGoogleSearch('${site}')" title="Klik untuk mencari site:${site}">
+                    <div class="domain">🌐 ${site}</div>
+                    <div class="hint">site:${site}</div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
